@@ -1,50 +1,410 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MySQL demo</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
-    input { padding: 8px; width: 60%; }
-    button { padding: 8px 14px; }
-    li { margin: 6px 0; }
-    small { color: #666; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL Demo | Name Storage</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 10% 10%, #172554 0%, transparent 35%),
+                radial-gradient(circle at 90% 90%, #312e81 0%, transparent 35%),
+                #080d1c;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 35px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.35);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 18px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            background: linear-gradient(135deg, #2563eb, #9333ea);
+            box-shadow: 0 0 35px rgba(99, 102, 241, 0.35);
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 16px 18px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            outline: none;
+            color: white;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        input::placeholder {
+            color: #64748b;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        button {
+            padding: 0 24px;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.35);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .list-header h2 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .count {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: 0.25s;
+            overflow-wrap: anywhere;
+        }
+
+        li:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.35);
+            transform: translateX(4px);
+        }
+
+        .user-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+            font-weight: 700;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px 10px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .message {
+            font-size: 13px;
+            color: #fca5a5;
+            margin-top: -18px;
+            margin-bottom: 18px;
+            min-height: 16px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #475569;
+            font-size: 11px;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 24px 18px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .form {
+                flex-direction: column;
+            }
+
+            button {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <h1>Ismingizni qoldiring</h1>
-  <input id="name" placeholder="Ism" maxlength="100">
-  <button onclick="add()">Saqlash</button>
-  <ul id="list"></ul>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="header">
+            <div class="logo">✦</div>
+
+            <h1>Ismingizni qoldiring</h1>
+
+            <p class="subtitle">
+                Ismingizni kiriting va ma'lumotlar bazasida saqlang.
+            </p>
+        </div>
+
+        <div class="form">
+            <input
+                id="name"
+                type="text"
+                placeholder="Ismingizni kiriting..."
+                maxlength="100"
+            >
+
+            <button id="saveBtn" onclick="add()">
+                Saqlash →
+            </button>
+        </div>
+
+        <p class="message" id="message"></p>
+
+        <div class="list-header">
+            <h2>Saqlangan ismlar</h2>
+            <span class="count" id="count">0 ta</span>
+        </div>
+
+        <ul id="list">
+            <li class="empty">Ma'lumotlar yuklanmoqda...</li>
+        </ul>
+
+        <div class="footer">
+            POWERED BY MYSQL DATABASE
+        </div>
+
+    </div>
+
+</div>
 
 <script>
 const API = "/.netlify/functions/api";
 
 async function load() {
-  const rows = await (await fetch(API)).json();
-  const ul = document.getElementById("list");
-  ul.innerHTML = "";
-  rows.forEach(r => {
-    const li = document.createElement("li");
-    li.textContent = r.name + " ";
-    const s = document.createElement("small");
-    s.textContent = "(" + new Date(r.created_at).toLocaleString() + ")";
-    li.appendChild(s);
-    ul.appendChild(li);
-  });
+    const ul = document.getElementById("list");
+    const count = document.getElementById("count");
+
+    try {
+        const response = await fetch(API);
+
+        if (!response.ok) {
+            throw new Error("Ma'lumotlarni yuklab bo'lmadi");
+        }
+
+        const rows = await response.json();
+
+        ul.innerHTML = "";
+        count.textContent = rows.length + " ta";
+
+        if (rows.length === 0) {
+            ul.innerHTML = '<li class="empty">Hozircha ismlar mavjud emas.</li>';
+            return;
+        }
+
+        rows.forEach(r => {
+            const li = document.createElement("li");
+
+            const icon = document.createElement("div");
+            icon.className = "user-icon";
+            icon.textContent = r.name.charAt(0).toUpperCase();
+
+            const info = document.createElement("div");
+            info.className = "user-info";
+
+            const name = document.createElement("div");
+            name.className = "user-name";
+            name.textContent = r.name;
+
+            const date = document.createElement("small");
+            date.textContent = new Date(r.created_at).toLocaleString("uz-UZ");
+
+            info.appendChild(name);
+            info.appendChild(date);
+
+            li.appendChild(icon);
+            li.appendChild(info);
+
+            ul.appendChild(li);
+        });
+
+    } catch (error) {
+        ul.innerHTML = '<li class="empty">Server bilan bog‘lanishda xatolik.</li>';
+        console.error(error);
+    }
 }
 
 async function add() {
-  const input = document.getElementById("name");
-  const name = input.value.trim();
-  if (!name) return;
-  await fetch(API, { method: "POST", body: JSON.stringify({ name }) });
-  input.value = "";
-  load();
+    const input = document.getElementById("name");
+    const button = document.getElementById("saveBtn");
+    const message = document.getElementById("message");
+
+    const name = input.value.trim();
+
+    if (!name) {
+        message.textContent = "Iltimos, ismingizni kiriting!";
+        input.focus();
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Saqlanmoqda...";
+    message.textContent = "";
+
+    try {
+        const response = await fetch(API, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name })
+        });
+
+        if (!response.ok) {
+            throw new Error("Saqlashda xatolik yuz berdi");
+        }
+
+        input.value = "";
+        message.style.color = "#86efac";
+        message.textContent = "Ismingiz muvaffaqiyatli saqlandi!";
+
+        await load();
+
+    } catch (error) {
+        message.style.color = "#fca5a5";
+        message.textContent = "Xatolik! Qaytadan urinib ko‘ring.";
+        console.error(error);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Saqlash →";
+    }
 }
+
+document.getElementById("name").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        add();
+    }
+});
 
 load();
 </script>
+
 </body>
 </html>
